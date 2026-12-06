@@ -19,7 +19,7 @@ if (!process.env.AUTH_TOKEN_SECRET) {
 const allowedOrigins: (string | RegExp)[] = [
   'http://localhost:8100',
   'http://localhost:4200',
-  /^https:\/\/ionic-task-app-.*\.vercel\.app$/,
+  /^https:\/\/frontend(-[a-z0-9-]+)?\.vercel\.app$/,
 ];
 
 if (process.env.FRONTEND_URL) {
