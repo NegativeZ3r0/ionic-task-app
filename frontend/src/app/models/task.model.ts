@@ -1,5 +1,4 @@
 // task.model.ts
-
 export type TaskStatus = 'pending' | 'in-progress' | 'completed';
 
 export interface Task {

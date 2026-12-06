@@ -16,6 +16,9 @@
   </ion-header>
 
   <ion-list [inset]="true">
+    <ion-list-header>
+      <ion-label>Appearance</ion-label>
+    </ion-list-header>
     <ion-item>
       <ion-toggle
         [checked]="themeService.isDark()"
@@ -26,4 +29,32 @@
       </ion-toggle>
     </ion-item>
   </ion-list>
+
+  @if (authService.currentUser(); as user) {
+    <ion-list [inset]="true">
+      <ion-list-header>
+        <ion-label>Account</ion-label>
+      </ion-list-header>
+      <ion-item>
+        <ion-icon name="person-circle-outline" slot="start" aria-hidden="true"></ion-icon>
+        <ion-label>
+          <h2>{{ user.name }}</h2>
+          <p>{{ user.email }}</p>
+        </ion-label>
+      </ion-item>
+      <ion-item lines="none">
+        <ion-button
+          expand="block"
+          fill="outline"
+          color="danger"
+          (click)="onLogout()"
+          size="medium"
+          style="width: 100%; margin: 8px 0;"
+        >
+          <ion-icon name="log-out-outline" slot="start" aria-hidden="true"></ion-icon>
+          Sign Out
+        </ion-button>
+      </ion-item>
+    </ion-list>
+  }
 </ion-content>

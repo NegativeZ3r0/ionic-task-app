@@ -1,13 +1,31 @@
 // home.page.ts
 import { Component, inject, signal, computed } from '@angular/core';
 import { RouterModule } from '@angular/router';
-import { IonHeader, IonToolbar, IonTitle, IonContent, IonSegment, IonSegmentButton, IonLabel, IonList, IonFab, IonFabButton, IonIcon, ModalController, IonButtons, IonButton } from '@ionic/angular';
+import {
+  AlertController,
+  IonHeader,
+  IonToolbar,
+  IonTitle,
+  IonContent,
+  IonSegment,
+  IonSegmentButton,
+  IonLabel,
+  IonList,
+  IonFab,
+  IonFabButton,
+  IonIcon,
+  ModalController,
+  IonButtons,
+  IonButton,
+  type ViewWillEnter,
+} from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { addOutline, settingsOutline } from 'ionicons/icons';
+import { addOutline, logOutOutline, settingsOutline } from 'ionicons/icons';
 
 import { TaskFormComponent } from '../components/task-form/task-form.component';
 import { TaskItemComponent } from '../components/task-item/task-item.component';
 import type { Task, TaskStatus, NewTask } from '../models/task.model';
+import { AuthService } from '../services/auth';
 import { TasksService } from '../services/tasks';
 
 type TaskFilter = 'all' | TaskStatus;
@@ -16,36 +34,56 @@ type TaskFilter = 'all' | TaskStatus;
   selector: 'app-home',
   templateUrl: 'home.page.html',
   styleUrls: ['home.page.scss'],
-  imports: [IonHeader, IonToolbar, IonTitle, IonContent, IonIcon, IonButtons, IonButton,
-    IonSegment, IonSegmentButton, IonLabel, IonList, IonFab, IonFabButton, RouterModule,
-    TaskItemComponent],
+  imports: [
+    IonHeader,
+    IonToolbar,
+    IonTitle,
+    IonContent,
+    IonIcon,
+    IonButtons,
+    IonButton,
+    IonSegment,
+    IonSegmentButton,
+    IonLabel,
+    IonList,
+    IonFab,
+    IonFabButton,
+    RouterModule,
+    TaskItemComponent,
+  ],
 })
-export class HomePage {
+export class HomePage implements ViewWillEnter {
   private tasksService = inject(TasksService);
-  tasks = this.tasksService.tasks;
+  private authService = inject(AuthService);
+  private modalCtrl = inject(ModalController);
+  private alertCtrl = inject(AlertController);
 
+  tasks = this.tasksService.tasks;
   selectedFilter = signal<TaskFilter>('all');
   editingTask = signal<Task | null>(null);
 
-  private modalCtrl = inject(ModalController);
-
   readonly filterOptions: {
-    value: TaskFilter; label: string
+    value: TaskFilter;
+    label: string;
   }[] = [
-      { value: 'all', label: 'All' },
-      { value: 'pending', label: 'Pending' },
-      { value: 'in-progress', label: 'In Progress' },
-      { value: 'completed', label: 'Completed' },
-    ];
+    { value: 'all', label: 'All' },
+    { value: 'pending', label: 'Pending' },
+    { value: 'in-progress', label: 'In Progress' },
+    { value: 'completed', label: 'Completed' },
+  ];
 
   filteredTasks = computed(() => {
     const filter = this.selectedFilter();
     const list = this.tasks();
-    return filter === 'all' ? list : list.filter(t => t.status === filter);
+    return filter === 'all' ? list : list.filter((t) => t.status === filter);
   });
 
   constructor() {
-    addIcons({ addOutline, settingsOutline });
+    addIcons({ addOutline, settingsOutline, logOutOutline });
+  }
+
+  ionViewWillEnter(): void {
+    this.tasksService.loadTasks();
   }
 
   onFilterChange(event: CustomEvent): void {
@@ -96,5 +134,25 @@ export class HomePage {
 
   onDeleteTask(id: string): void {
     this.tasksService.deleteTask(id);
+  }
+
+  async onLogout(): Promise<void> {
+    const alert = await this.alertCtrl.create({
+      header: 'Sign Out',
+      message: 'Are you sure you want to sign out?',
+      buttons: [
+        { text: 'Cancel', role: 'cancel' },
+        {
+          text: 'Sign Out',
+          role: 'destructive',
+          handler: () => {
+            this.tasksService.clearTasks();
+            this.authService.logout();
+          },
+        },
+      ],
+    });
+
+    await alert.present();
   }
 }

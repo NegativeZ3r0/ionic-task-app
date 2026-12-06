@@ -1,0 +1,121 @@
+<!-- login.page.html -->
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>Task App</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <div class="auth-container">
+    <ion-card class="auth-card">
+      <ion-card-header>
+        <div class="auth-icon-badge" aria-hidden="true">
+          <ion-icon name="lock-closed-outline"></ion-icon>
+        </div>
+        <ion-card-title>
+          {{ mode() === 'login' ? 'Sign In' : 'Create Account' }}
+        </ion-card-title>
+        <ion-card-subtitle>
+          {{
+            mode() === 'login'
+              ? 'Sign in to access your tasks.'
+              : 'Register a development account to get started.'
+          }}
+        </ion-card-subtitle>
+      </ion-card-header>
+
+      <ion-card-content>
+        <ion-segment
+          class="mode-segment"
+          [value]="mode()"
+          (ionChange)="onModeChange($event)"
+        >
+          <ion-segment-button value="login">
+            <ion-label>Sign In</ion-label>
+          </ion-segment-button>
+          <ion-segment-button value="register">
+            <ion-label>Register</ion-label>
+          </ion-segment-button>
+        </ion-segment>
+
+        @if (infoMessage(); as info) {
+          <div class="banner info-banner" role="status">
+            {{ info }}
+          </div>
+        }
+
+        @if (errorMessage(); as error) {
+          <div class="banner error-banner" role="alert">
+            {{ error }}
+          </div>
+        }
+
+        <form [formGroup]="form" (ngSubmit)="onSubmit()" class="auth-form">
+          @if (mode() === 'register') {
+            <ion-input
+              label="Full Name"
+              labelPlacement="stacked"
+              fill="outline"
+              autocomplete="name"
+              placeholder="Enter your name"
+              formControlName="name"
+              errorText="Name must be at least 2 characters"
+            ></ion-input>
+          }
+
+          <ion-input
+            label="Email"
+            labelPlacement="stacked"
+            fill="outline"
+            type="email"
+            autocomplete="email"
+            placeholder="you@example.com"
+            formControlName="email"
+            errorText="Enter a valid email address"
+          ></ion-input>
+
+          <div class="password-field">
+            <ion-input
+              label="Password"
+              labelPlacement="stacked"
+              fill="outline"
+              [type]="showPassword() ? 'text' : 'password'"
+              [autocomplete]="mode() === 'login' ? 'current-password' : 'new-password'"
+              placeholder="At least 6 characters"
+              formControlName="password"
+              errorText="Password must be at least 6 characters"
+            >
+              <ion-button
+                fill="clear"
+                slot="end"
+                type="button"
+                (click)="togglePasswordVisibility()"
+                [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+              >
+                <ion-icon
+                  slot="icon-only"
+                  [name]="showPassword() ? 'eye-off-outline' : 'eye-outline'"
+                  aria-hidden="true"
+                ></ion-icon>
+              </ion-button>
+            </ion-input>
+          </div>
+
+          <ion-button
+            type="submit"
+            expand="block"
+            [disabled]="form.invalid || isSubmitting()"
+            class="submit-button"
+          >
+            @if (isSubmitting()) {
+              <ion-spinner name="crescent" slot="start"></ion-spinner>
+              {{ mode() === 'login' ? 'Signing in...' : 'Creating account...' }}
+            } @else {
+              {{ mode() === 'login' ? 'Sign In' : 'Create Account' }}
+            }
+          </ion-button>
+        </form>
+      </ion-card-content>
+    </ion-card>
+  </div>
+</ion-content>
